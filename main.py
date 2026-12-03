@@ -1,11 +1,17 @@
 from fastapi import FastAPI,HTTPException
+from pydantic import BaseModel
 
 app = FastAPI()
 
+class Employee(BaseModel):
+    id: int
+    name: str
+    department: str
+    
 employees =[
     {"id":1,"name":"Soumyadeep","Department":"AI"},
     {"id":2,"name":"Surya","Department":"Design"},
-    {"id":3,"name":"Soumyadeep","Department":"AI"}
+    {"id":3,"name":"Mohit","Department":"AI"}
 ]
 
 
@@ -17,7 +23,12 @@ def home():
 
 
 @app.get("/employees")
-def get_employees():
+def get_employees(department:str=None):
+    if department:
+        return [
+            employee for employee in employees
+            if employee["Department"]==department
+        ]
     return employees
 
 @app.get("/employees/{employee_id}")
@@ -32,3 +43,27 @@ def get_employee_id(employee_id:int):
     )
 
     
+@app.post("/employees",status_code=201)
+def create_employee(employee:Employee):
+    for emp in employees:
+        if emp["id"] == employee.id:
+            raise HTTPException(
+                status_code=409,
+                detail="Employee ID already exists"
+            )   
+    employees.append(employee.model_dump())
+     
+    return{
+        "message":"Employee created successfully",
+        "employee":employee
+    }
+    # model_dump() converts the Pydantic object into a Python dictionary.
+#     Employee(id=4, name='Rohit', department='Marketing')
+
+# employee.model_dump()
+
+# Python dictionary{
+#     "id": 4,
+#     "name": "Rohit",
+#     "department": "Marketing"
+# }
