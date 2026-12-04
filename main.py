@@ -67,3 +67,27 @@ def create_employee(employee:Employee):
 #     "name": "Rohit",
 #     "department": "Marketing"
 # }
+@app.put("/employees/{employee_id}")
+def update_employee(employee_id: int, employee: Employee):
+
+    for index, emp in enumerate(employees):
+
+        if emp["id"] == employee_id:
+
+            if employee.id != employee_id:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Employee ID cannot be changed"
+                )
+
+            employees[index] = employee.model_dump()
+
+            return {
+                "message": "Employee updated successfully",
+                "employee": employees[index]
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Employee not found"
+    )

@@ -1,10 +1,16 @@
-employees =[
-    {"id":1,"name":"Soumyadeep","Department":"AI"},
-    {"id":2,"name":"Surya","Department":"Design"},
-    {"id":3,"name":"Soumyadeep","Department":"AI"}
-]
+from pydantic import BaseModel
 
+class Employee(BaseModel):
+    id: int
+    name: str
+    department: str
 
-for employee in employees:
-    if(employee["id"]==1):
-        print(employee)
+employee = Employee(
+    id=2,
+    name="Amit",
+    department="Marketing"
+)
+
+print(employee.id)
+print(employee.name)
+print(employee.department)
