@@ -7,6 +7,10 @@ class Employee(BaseModel):
     id: int
     name: str
     department: str
+
+class EmployeeUpdate(BaseModel):
+    name: str | None = None
+    department: str | None = None
     
 employees =[
     {"id":1,"name":"Soumyadeep","Department":"AI"},
@@ -91,3 +95,43 @@ def update_employee(employee_id: int, employee: Employee):
         status_code=404,
         detail="Employee not found"
     )
+
+@app.patch("/employees/{employee_id}")
+def partial_update(employee_id: int, employee: EmployeeUpdate):
+
+    for index, emp in enumerate(employees):
+
+        if emp["id"] == employee_id:
+
+            update_data = employee.model_dump(
+                exclude_unset=True,
+                exclude_none=True
+            )
+
+            employees[index].update(update_data)
+
+            return employees[index]
+
+    raise HTTPException(
+        status_code=404,
+        detail="Employee not found"
+    )                
+
+
+@app.delete("/employees/{employee_id}")
+def delete_employee(employee_id: int):
+
+    for index, emp in enumerate(employees):
+
+        if emp["id"] == employee_id:
+
+            employees.pop(index)
+
+            return {
+                "message": "Employee deleted successfully"
+            }
+
+    raise HTTPException(
+        status_code=404,
+        detail="Employee not found"
+    )                   
